@@ -4357,3 +4357,207 @@ header {
         transition: none !important;
     }
 }
+
+
+/* =========================================================
+   CHRISTMAS THEME — DG PORTFOLIO
+   CHRISTMAS 2026
+========================================================= */
+
+
+/* =========================================================
+   01. CHRISTMAS LOGO CONTAINER
+========================================================= */
+
+header .logo-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    position: relative;
+
+    flex-shrink: 0;
+
+    text-decoration: none;
+    cursor: pointer;
+
+    opacity: 0;
+
+    animation: slideRight 0.8s ease forwards;
+    animation-delay: 0.1s;
+}
+
+
+/* =========================================================
+   02. CHRISTMAS PORTFOLIO LOGO
+========================================================= */
+
+header .christmas-logo {
+    display: block;
+
+    width: min(26vw, 270px);
+    height: auto;
+
+    aspect-ratio: 5.5 / 1;
+
+    object-fit: cover;
+    object-position: center 48%;
+
+    user-select: none;
+    -webkit-user-drag: none;
+
+    transition:
+        transform 0.4s ease;
+
+    animation: christmasLights 3s ease-in-out infinite;
+}
+
+
+/* =========================================================
+   03. CHRISTMAS LIGHTS ANIMATION
+========================================================= */
+
+@keyframes christmasLights {
+
+    0%, 100% {
+        filter:
+            brightness(1)
+            saturate(1)
+            drop-shadow(0 0 3px rgba(255, 215, 100, 0.15));
+    }
+
+    25% {
+        filter:
+            brightness(1.08)
+            saturate(1.05)
+            drop-shadow(0 0 5px rgba(255, 210, 90, 0.25));
+    }
+
+    50% {
+        filter:
+            brightness(1.2)
+            saturate(1.15)
+            drop-shadow(0 0 8px rgba(255, 220, 100, 0.45));
+    }
+
+    75% {
+        filter:
+            brightness(1.1)
+            saturate(1.08)
+            drop-shadow(0 0 5px rgba(255, 200, 80, 0.25));
+    }
+
+}
+
+
+/* =========================================================
+   04. CHRISTMAS LOGO HOVER EFFECT
+========================================================= */
+
+@media (hover: hover) {
+
+    header .logo-container:hover .christmas-logo {
+        transform: scale(1.06);
+    }
+
+}
+
+
+/* =========================================================
+   05. CHRISTMAS LOGO CLICK EFFECT
+========================================================= */
+
+header .logo-container:active .christmas-logo {
+    transform: scale(0.97);
+}
+
+
+/* =========================================================
+   06. TABLET RESPONSIVENESS
+========================================================= */
+
+@media (max-width: 1000px) {
+
+    header .christmas-logo {
+        width: min(24vw, 230px);
+    }
+
+}
+
+
+/* =========================================================
+   07. MOBILE RESPONSIVENESS
+========================================================= */
+
+@media (max-width: 768px) {
+
+    header .logo-container {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+
+        flex-shrink: 0;
+    }
+
+    header .christmas-logo {
+        width: min(60vw, 220px);
+        height: auto;
+
+        aspect-ratio: 5.5 / 1;
+
+        object-fit: cover;
+        object-position: center 48%;
+    }
+
+}
+
+
+/* =========================================================
+   08. SMALL MOBILE DEVICES
+========================================================= */
+
+@media (max-width: 480px) {
+
+    header .christmas-logo {
+        width: 190px;
+    }
+
+}
+
+
+/* =========================================================
+   09. EXTRA SMALL MOBILE DEVICES
+========================================================= */
+
+@media (max-width: 360px) {
+
+    header .christmas-logo {
+        width: min(55vw, 165px);
+    }
+
+}
+
+
+/* =========================================================
+   10. ACCESSIBILITY — REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    header .logo-container,
+    header .christmas-logo {
+        animation: none !important;
+        transition: none !important;
+
+        opacity: 1;
+        transform: none !important;
+    }
+
+}
+
+
+/* =========================================================
+   END OF CHRISTMAS THEME
+========================================================= */
+
+

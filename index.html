@@ -1,55 +1,231 @@
-
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="google-site-verification" content="5OteR-JScz2uUk1L5ZsqcO5QTtbCNutMIDxH6s5wUmA" />
-    <meta http-equiv="X-UA-Compatible" content="IE-edge">
+
+    <meta name="google-site-verification"
+          content="5OteR-JScz2uUk1L5ZsqcO5QTtbCNutMIDxH6s5wUmA">
+
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <!-- MAIN STYLESHEET -->
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- GOOGLE FONTS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap"
+          rel="stylesheet">
+
+    <!-- WEBSITE ICON -->
     <link rel="icon" href="/images/dg.png" type="image/x-icon">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
+
     <title>DivineKojoGankui</title>
+
+
+    <!-- =====================================================
+         CHRISTMAS PORTFOLIO LOGO STYLES
+    ====================================================== -->
+
+    <style>
+
+        /* CHRISTMAS LOGO */
+
+        header .christmas-logo {
+
+            display: block;
+
+            width: min(26vw, 270px);
+            height: auto;
+
+            aspect-ratio: 5.5 / 1;
+
+            object-fit: cover;
+            object-position: center 48%;
+
+        }
+
+
+        /* =================================================
+           MOBILE RESPONSIVENESS
+        ================================================= */
+
+        @media (max-width: 768px) {
+
+            header .christmas-logo {
+
+                width: min(60vw, 220px);
+
+            }
+
+        }
+
+
+        /* =================================================
+           CHRISTMAS GLOW ANIMATION
+        ================================================= */
+
+        @media (prefers-reduced-motion: no-preference) {
+
+            header .christmas-logo {
+
+                animation:
+                    dgChristmasGlow 3s ease-in-out infinite;
+
+                transition:
+                    transform 0.3s ease;
+
+            }
+
+
+            /* LOGO HOVER EFFECT */
+
+            header .logo-container:hover .christmas-logo {
+
+                transform: scale(1.04);
+
+            }
+
+        }
+
+
+        /* =================================================
+           CHRISTMAS LIGHTS EFFECT
+        ================================================= */
+
+        @keyframes dgChristmasGlow {
+
+            0%, 100% {
+
+                filter:
+                    brightness(1)
+                    drop-shadow(
+                        0 0 3px rgba(255, 215, 100, 0.15)
+                    );
+
+            }
+
+            50% {
+
+                filter:
+                    brightness(1.15)
+                    drop-shadow(
+                        0 0 8px rgba(255, 215, 100, 0.45)
+                    );
+
+            }
+
+        }
+
+    </style>
+
 </head>
+
+
 <body>
-<!-- Scroll Progress Bar -->
-<div class="scroll-progress-container">
-    <div class="scroll-progress-bar" id="scrollProgress"></div>
-</div>
 
 
-    <!-- HEADER + HOME BACKGROUND -->
-<div class="hero-section">
+    <!-- =====================================================
+         SCROLL PROGRESS BAR
+    ====================================================== -->
 
-    <header>
-         <div class="logo-container">
+    <div class="scroll-progress-container">
 
-        <!-- DG BADGE -->
-        <div class="dg-badge">
-            DG
+        <div
+            class="scroll-progress-bar"
+            id="scrollProgress">
         </div>
 
-        <!-- PORTFOLIO LOGO -->
-        <div class="logo">Portfolio</div>
-
     </div>
 
-        <ul class="navlist">
-            <li><a href="index.html#home">Home</a></li>
-            <li><a href="index.html#about">About</a></li>
-            <li><a href="index.html#services">Services</a></li>
-            <li><a href="index.html#skills">Skills</a></li>
-            <li><a href="index.html#contact">Contact</a></li>
-        </ul>
 
-         <!-- MENU ICON -->
-    <div class="menu-icon" id="menu-icon">
-        <i class="fa-solid fa-bars"></i>
-    </div>
-    </header>
+    <!-- =====================================================
+         HEADER + HOME BACKGROUND
+    ====================================================== -->
+
+    <div class="hero-section">
+
+        <header>
+
+
+            <!-- =============================================
+                 CHRISTMAS DG PORTFOLIO LOGO
+            ============================================== -->
+
+            <a href="index.html#home"
+               class="logo-container">
+
+                <img
+                    src="images/christmas-logo.png"
+                    alt="DG Portfolio"
+                    class="christmas-logo"
+                >
+
+            </a>
+
+
+            <!-- =============================================
+                 NAVIGATION LINKS
+            ============================================== -->
+
+            <ul class="navlist">
+
+                <li>
+                    <a href="index.html#home">
+                        Home
+                    </a>
+                </li>
+
+                <li>
+                    <a href="index.html#about">
+                        About
+                    </a>
+                </li>
+
+                <li>
+                    <a href="index.html#services">
+                        Services
+                    </a>
+                </li>
+
+                <li>
+                    <a href="index.html#skills">
+                        Skills
+                    </a>
+                </li>
+
+                <li>
+                    <a href="index.html#contact">
+                        Contact
+                    </a>
+                </li>
+
+            </ul>
+
+
+            <!-- =============================================
+                 MOBILE MENU ICON
+            ============================================== -->
+
+            <div class="menu-icon" id="menu-icon">
+
+                <i class="fa-solid fa-bars"></i>
+
+            </div>
+
+        </header>
 
 
     <!-- HOME SECTION -->
