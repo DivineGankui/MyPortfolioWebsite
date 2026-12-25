@@ -1441,3 +1441,610 @@ document.addEventListener("DOMContentLoaded", () => {
     console.log("Divine's Portfolio Assistant initialized.");
 
 });
+
+
+/* =========================================================
+   CHRISTMAS TOY TRAIN SCROLL ANIMATION
+   DIVINE KOJO GANKUI PORTFOLIO
+========================================================= */
+
+;(() => {
+
+    /* =====================================================
+       01. ANIMATION SETTINGS
+    ===================================================== */
+
+    const motion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    );
+
+    if (
+        motion.matches ||
+        document.getElementById("dg-toy-train")
+    ) return;
+
+
+    /* =====================================================
+       02. CREATE CHRISTMAS TRAIN CONTAINER
+    ===================================================== */
+
+    const toy = document.createElement("div");
+
+    toy.id = "dg-toy-train";
+
+    toy.setAttribute("aria-hidden", "true");
+
+    toy.style.cssText = `
+        position: fixed;
+        left: 8px;
+        bottom: calc(5px + env(safe-area-inset-bottom, 0px));
+
+        width: clamp(104px, 17vw, 168px);
+
+        z-index: 1900;
+
+        pointer-events: none;
+        user-select: none;
+
+        opacity: 0;
+
+        transition: opacity 0.28s ease;
+
+        filter: drop-shadow(0 3px 3px #0006);
+    `;
+
+
+    /* =====================================================
+       03. TRAIN WHEELS
+    ===================================================== */
+
+    const wheels = [
+        [17, 10],
+        [62, 10],
+        [104, 14],
+        [145, 10],
+        [173, 10]
+    ];
+
+    const wheelArt = wheels.map(([x, r]) => `
+
+        <g transform="translate(${x} ${96-r}) scale(${r/10})">
+
+            <circle
+                r="10"
+                fill="#191d26"
+                stroke="#f6bd60"
+                stroke-width="1.6"
+            />
+
+            <circle
+                r="7.5"
+                fill="#a41027"
+            />
+
+            <g class="dg-spokes">
+
+                <path
+                    d="M-7 0H7M0 -7V7M-5 -5L5 5M5 -5L-5 5"
+                    stroke="#ffce74"
+                    stroke-width="1.6"
+                />
+
+                <circle
+                    cx="5"
+                    r="2"
+                    fill="#fff4d5"
+                />
+
+            </g>
+
+            <circle
+                r="2.7"
+                fill="#ffc55c"
+            />
+
+        </g>
+
+    `).join("");
+
+
+    /* =====================================================
+       04. CHRISTMAS TRAIN SVG DESIGN
+    ===================================================== */
+
+    toy.innerHTML = `
+
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 200 100"
+            style="display:block; width:100%; height:auto;"
+            focusable="false"
+        >
+
+            <!-- CHRISTMAS COLOUR GRADIENTS -->
+
+            <defs>
+
+                <linearGradient id="dg-cranberry" x2="0" y2="1">
+
+                    <stop stop-color="#ff6150"/>
+                    <stop offset=".5" stop-color="#df2034"/>
+                    <stop offset="1" stop-color="#870c22"/>
+
+                </linearGradient>
+
+                <linearGradient id="dg-pine" x2="0" y2="1">
+
+                    <stop stop-color="#29ac80"/>
+                    <stop offset="1" stop-color="#07503f"/>
+
+                </linearGradient>
+
+            </defs>
+
+
+            <!-- TRAIN SHADOW -->
+
+            <path
+                d="M5 97H195"
+                stroke="#fff0bc"
+                stroke-opacity=".28"
+                stroke-width="2"
+            />
+
+
+            <!-- TRAIN CONNECTOR -->
+
+            <path
+                d="M60 76H93"
+                stroke="#deb060"
+                stroke-width="5"
+            />
+
+
+            <!-- CHRISTMAS TREE -->
+
+            <path
+                d="M23 21L11 41H16L6 54H12L2 68H44L34 54H40L30 41H35Z"
+                fill="url(#dg-pine)"
+            />
+
+
+            <!-- CHRISTMAS STAR -->
+
+            <path
+                d="M23 12L26 18L33 19L28 24L29 30L23 27L17 30L18 24L13 19L20 18Z"
+                fill="#ffdc72"
+            />
+
+
+            <!-- TREE DECORATIONS -->
+
+            <path
+                d="M13 42Q24 51 35 44M8 55Q21 66 37 55"
+                fill="none"
+                stroke="#ffdc72"
+                stroke-width="2"
+            />
+
+            <circle cx="22" cy="38" r="2.6" fill="#ff523b"/>
+            <circle cx="17" cy="53" r="2.6" fill="#ff523b"/>
+
+
+            <!-- GOLD CHRISTMAS GIFT -->
+
+            <rect
+                x="44"
+                y="39"
+                width="28"
+                height="30"
+                rx="2"
+                fill="#ffbd47"
+            />
+
+            <path
+                d="M58 39C41 34 49 22 58 39C67 22 75 34 58 39V68M43 46H73"
+                fill="none"
+                stroke="#de2137"
+                stroke-width="4"
+            />
+
+
+            <!-- RED CHRISTMAS GIFT -->
+
+            <rect
+                x="29"
+                y="49"
+                width="22"
+                height="20"
+                rx="2"
+                fill="#e52340"
+            />
+
+            <path
+                d="M40 49V68M28 54H52"
+                stroke="#fff2bc"
+                stroke-width="3"
+            />
+
+
+            <!-- GIFT CARRIAGE -->
+
+            <rect
+                x="3"
+                y="67"
+                width="73"
+                height="13"
+                rx="3"
+                fill="url(#dg-cranberry)"
+            />
+
+            <path
+                d="M3 68H76M5 78H74"
+                stroke="#ffc661"
+                stroke-width="2"
+            />
+
+
+            <!-- TRAIN CABIN -->
+
+            <rect
+                x="84"
+                y="32"
+                width="45"
+                height="47"
+                rx="4"
+                fill="url(#dg-cranberry)"
+            />
+
+            <rect
+                x="90"
+                y="37"
+                width="32"
+                height="28"
+                rx="5"
+                fill="#152b33"
+                stroke="#ffcd77"
+                stroke-width="2"
+            />
+
+
+            <!-- TRAIN ROOF -->
+
+            <path
+                d="M80 34Q78 24 89 24H123Q134 24 133 34Z"
+                fill="url(#dg-pine)"
+                stroke="#ffce7d"
+                stroke-width="2"
+            />
+
+            <path
+                d="M83 28Q85 23 93 24H123Q129 24 130 28"
+                stroke="#fff9e8"
+                stroke-width="4"
+                fill="none"
+                stroke-linecap="round"
+            />
+
+
+            <!-- SANTA CLAUS -->
+
+            <circle cx="108" cy="53" r="10" fill="#fff5e2"/>
+
+            <ellipse
+                cx="110"
+                cy="50"
+                rx="8"
+                ry="5"
+                fill="#efad78"
+            />
+
+            <circle cx="113" cy="50" r="1.35" fill="#452127"/>
+
+            <path
+                d="M98 46Q105 31 117 46"
+                fill="#f32439"
+            />
+
+            <path
+                d="M98 46H117"
+                stroke="white"
+                stroke-width="3"
+                stroke-linecap="round"
+            />
+
+            <circle cx="98" cy="42" r="3" fill="white"/>
+
+
+            <!-- TRAIN BELL -->
+
+            <path
+                d="M139 40V46M132 50Q139 31 146 50Z"
+                stroke="#ffcf70"
+                stroke-width="3"
+                fill="#fbb343"
+            />
+
+
+            <!-- TRAIN CHIMNEY -->
+
+            <path
+                d="M158 52V40L153 30H175L170 40V52Z"
+                fill="#c92331"
+                stroke="#ffbd57"
+                stroke-width="2"
+            />
+
+            <rect
+                x="151"
+                y="27"
+                width="26"
+                height="6"
+                rx="2"
+                fill="#ffce7d"
+            />
+
+
+            <!-- TRAIN ENGINE -->
+
+            <rect
+                x="126"
+                y="49"
+                width="55"
+                height="25"
+                rx="9"
+                fill="url(#dg-pine)"
+                stroke="#fac571"
+                stroke-width="2"
+            />
+
+            <path
+                d="M136 49V74M168 49V74"
+                stroke="#ffda88"
+                stroke-width="4"
+            />
+
+
+            <!-- TRAIN HEADLIGHT -->
+
+            <circle
+                cx="182"
+                cy="61"
+                r="7"
+                fill="#fff9ca"
+                stroke="#e5a343"
+                stroke-width="3"
+            />
+
+
+            <!-- TRAIN FRONT -->
+
+            <path
+                d="M86 71H184L198 89H187L180 81H86Z"
+                fill="url(#dg-cranberry)"
+            />
+
+            <path
+                d="M84 72H185"
+                stroke="#ffc057"
+                stroke-width="3"
+            />
+
+
+            <!-- ROTATING WHEELS -->
+
+            ${wheelArt}
+
+
+            <!-- ANIMATED SMOKE -->
+
+            <g fill="#fff8e6">
+
+                <circle class="dg-puff"/>
+                <circle class="dg-puff"/>
+                <circle class="dg-puff"/>
+
+            </g>
+
+        </svg>
+
+    `;
+
+
+    /* =====================================================
+       05. ADD TRAIN TO THE WEBSITE
+    ===================================================== */
+
+    document.body.append(toy);
+
+    const spokes = toy.querySelectorAll(".dg-spokes");
+
+    const puffs = toy.querySelectorAll(".dg-puff");
+
+
+    /* =====================================================
+       06. SCROLL ANIMATION SETTINGS
+    ===================================================== */
+
+    let frame = 0;
+
+    let hideTimer;
+
+    let lastY = window.scrollY;
+
+
+    function drawChristmasTrain() {
+
+        frame = 0;
+
+        const y = window.scrollY;
+
+        if (motion.matches || y === lastY) return;
+
+        lastY = y;
+
+        const scrollElement =
+            document.scrollingElement ||
+            document.documentElement;
+
+        const height =
+            scrollElement.scrollHeight - window.innerHeight;
+
+        if (height <= 0) return;
+
+
+        /* CALCULATE SCROLL PROGRESS */
+
+        const progress = Math.max(
+            0,
+            Math.min(1, y / height)
+        );
+
+        const width = toy.getBoundingClientRect().width;
+
+
+        /* ================================================
+           KEEP CHATBOT AND BACK-TO-TOP BUTTON CLEAR
+        ================================================ */
+
+        const reservedSpace =
+            window.innerWidth <= 600 ? 92 : 112;
+
+        const room =
+            document.documentElement.clientWidth -
+            width -
+            reservedSpace;
+
+        if (room <= 0) return;
+
+
+        /* ================================================
+           TRAIN MOVEMENT
+        ================================================ */
+
+        const x = progress * room;
+
+        const distance = x * 200 / width;
+
+        toy.style.transform =
+            `translate3d(${x}px, 0, 0)`;
+
+
+        /* ================================================
+           ROTATING WHEELS ANIMATION
+        ================================================ */
+
+        spokes.forEach((wheel, i) => {
+
+            const degrees =
+                distance / wheels[i][1] *
+                180 / Math.PI;
+
+            wheel.setAttribute(
+                "transform",
+                `rotate(${degrees})`
+            );
+
+        });
+
+
+        /* ================================================
+           CHIMNEY SMOKE ANIMATION
+        ================================================ */
+
+        puffs.forEach((puff, i) => {
+
+            const t = (distance / 90 + i / 3) % 1;
+
+            puff.setAttribute(
+                "cx",
+                164 - 24 * t * t
+            );
+
+            puff.setAttribute(
+                "cy",
+                23 - 17 * t
+            );
+
+            puff.setAttribute(
+                "r",
+                2 + 5 * t
+            );
+
+            puff.setAttribute(
+                "opacity",
+                0.9 * (1 - t)
+            );
+
+        });
+
+
+        /* ================================================
+           SHOW TRAIN WHILE SCROLLING
+        ================================================ */
+
+        toy.style.opacity = "1";
+
+        clearTimeout(hideTimer);
+
+
+        /* ================================================
+           HIDE TRAIN WHEN SCROLLING STOPS
+        ================================================ */
+
+        hideTimer = setTimeout(() => {
+
+            toy.style.opacity = "0";
+
+        }, 900);
+
+    }
+
+
+    /* =====================================================
+       07. SCROLL EVENT LISTENER
+    ===================================================== */
+
+    window.addEventListener("scroll", () => {
+
+        if (!frame && !motion.matches) {
+
+            frame = requestAnimationFrame(
+                drawChristmasTrain
+            );
+
+        }
+
+    }, { passive: true });
+
+
+    /* =====================================================
+       08. MOBILE RESPONSIVENESS
+    ===================================================== */
+
+    let viewportWidth = window.innerWidth;
+
+    window.addEventListener("resize", () => {
+
+        if (viewportWidth !== window.innerWidth) {
+
+            toy.style.opacity = "0";
+
+        }
+
+        viewportWidth = window.innerWidth;
+
+    });
+
+
+    /* =====================================================
+       09. ACCESSIBILITY
+    ===================================================== */
+
+    motion.addEventListener("change", () => {
+
+        toy.style.opacity = "0";
+
+    });
+
+})();
