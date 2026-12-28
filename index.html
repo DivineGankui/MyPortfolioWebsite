@@ -4,6 +4,10 @@
 
     <meta charset="UTF-8">
 
+    <!-- Limit homepage scripts and connections to the services used here. -->
+    <meta http-equiv="Content-Security-Policy"
+          content="script-src 'self' https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js; connect-src 'self' https://api.emailjs.com; form-action 'self'; base-uri 'none'">
+
     <meta name="google-site-verification"
           content="5OteR-JScz2uUk1L5ZsqcO5QTtbCNutMIDxH6s5wUmA">
 

@@ -787,7 +787,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // 2. CHAT CONFIGURATION
     // =====================================
 
-    const API_URL = "/.netlify/functions/chat";
+    const API_URL = "/api/portfolio-chat";
 
     const STORAGE_KEY = "divinePortfolioChatHistory";
 
@@ -1207,11 +1207,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 message: message,
 
-                history: conversationHistory.slice(-8)
+                // The current question is already in the message field.
+                history: conversationHistory.slice(0, -1).slice(-8)
 
             })
 
         });
+
+        if (response.status === 429) {
+            const error = new Error("Please wait before sending another question.");
+            error.status = 429;
+            throw error;
+        }
 
         const data = await response.json();
 
@@ -1299,7 +1306,9 @@ document.addEventListener("DOMContentLoaded", () => {
             hideTyping();
 
             addMessage(
-                "I'm having trouble connecting to my AI service right now. Please try again shortly, or use the Contact section to reach Divine.",
+                error.status === 429
+                    ? "Please wait a minute before asking another question."
+                    : "I'm having trouble connecting to my AI service right now. Please try again shortly, or use the Contact section to reach Divine.",
                 "assistant"
             );
 
