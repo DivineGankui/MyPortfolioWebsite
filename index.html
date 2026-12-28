@@ -240,6 +240,11 @@
                 </div>
             </div>
             
+            <!-- AVAILABILITY • Set data-status to "booked" and change the text when unavailable -->
+            <a class="dg-availability" href="#contact" data-status="open">
+                <span aria-hidden="true"></span>Open to enquiries
+            </a>
+
             <h1>Hi! I'm <span id="typing-name"></span></h1>
 
 
@@ -264,11 +269,18 @@
             <br>
 
             <div class="btn-box">
-                <a href="#services" class="btn">View My Works</a>       
+                <a href="#services" class="btn">View My Works</a>
                 <a href="#contact" class="btn">Get In Touch</a>
             </div>
 
-</div>
+            <!-- PROJECT ENQUIRIES -->
+            <div class="dg-shortcuts">
+                <a href="#contact-form" data-dg-go="quote">
+                    <i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Request a quote
+                </a>
+                <a href="#contact-form" data-dg-go="meeting">
+                    <i class="fa-regular fa-calendar-days" aria-hidden="true"></i> Book a meeting
+                </a>
             </div>
 
         </div>
@@ -276,6 +288,25 @@
     </section>
 
 </div>
+
+
+<!-- PORTFOLIO STATISTICS • Based on the About, Services and Awards sections -->
+<section class="dg-facts" aria-label="Portfolio in numbers">
+    <dl>
+        <div>
+            <dt>Years of experience</dt>
+            <dd><span data-dg-count="years">4</span><small>+</small></dd>
+        </div>
+        <div>
+            <dt>Services offered</dt>
+            <dd><span data-dg-count="services">6</span></dd>
+        </div>
+        <div>
+            <dt>Awards won</dt>
+            <dd><span data-dg-count="awards">2</span></dd>
+        </div>
+    </dl>
+</section>
 
 
 <!--------------------- ABOUT SECTION -------------------------->
@@ -816,7 +847,7 @@
         <h2>Get In Touch</h2>
         <div class="contact-title-line"></div>
         <p>
-            I'm always open to discussing new opportunities and interesting projects
+            Tell me about your project, request a quote or choose a time to talk.
         </p>
     </div>
 
@@ -825,33 +856,26 @@
         <!-- LEFT SIDE -->
         <div class="contact-info pop-in">
 
-            <!-- TESTIMONIAL -->
-            <div class="testimonial-card pop-in">
-
-                <div class="quote-icon">“</div>
-
-                <p class="testimonial-text">
-                    Divine is an exceptional designer and developer who brings
-                    creativity, technical skill, and attention to detail to every
-                    project. His ability to turn ideas into meaningful digital
-                    experiences is outstanding.
-                </p>
-
-                <div class="testimonial-person">
-
-                    <div class="person-avatar">
-                        <img src="/images/3.jpg" alt="Divine Kojo Gankui">
-                    </div>
-
-                    <div>
-                        <h4>Divine Kojo Gankui</h4>
-                        <span>Graphic Designer & Full Stack Developer</span>
-                    </div>
-
+            <!-- CLIENT TESTIMONIALS • Only reviewed entries are shown here -->
+            <section class="dg-reviews" aria-labelledby="dg-review-title">
+                <div class="dg-review-top">
+                    <h3 id="dg-review-title">Client testimonials</h3>
+                    <i class="fa-solid fa-quote-right" aria-hidden="true"></i>
                 </div>
-
-            </div>
-
+                <figure id="dg-review" aria-live="polite" aria-atomic="true" hidden>
+                    <blockquote></blockquote>
+                    <figcaption></figcaption>
+                </figure>
+                <p id="dg-invite">Have we worked together? I’d love to hear what made a difference for you.</p>
+                <div class="dg-review-bottom">
+                    <a href="#contact-form" data-dg-go="feedback">Share your experience <span aria-hidden="true">↗</span></a>
+                    <div id="dg-review-controls" hidden>
+                        <button type="button" aria-label="Previous testimonial" id="dg-prev">←</button>
+                        <span id="dg-position"></span>
+                        <button type="button" aria-label="Next testimonial" id="dg-next">→</button>
+                    </div>
+                </div>
+            </section>
 
             <!-- LET'S CONNECT -->
             <h3 class="pop-in">Let's Connect</h3>
@@ -959,9 +983,17 @@
 
 
         <!-- RIGHT SIDE -->
-        <div class="contact-form pop-in">
+        <div class="contact-form">
 
-            <form id="contact-form">
+            <form id="contact-form" method="post">
+                <!-- REQUEST TYPE -->
+                <div class="dg-modes" role="group" aria-label="Enquiry type">
+                    <button type="button" data-dg-mode="message" aria-pressed="true">Message</button>
+                    <button type="button" data-dg-mode="quote" aria-pressed="false">Quote</button>
+                    <button type="button" data-dg-mode="meeting" aria-pressed="false">Meeting</button>
+                    <button type="button" data-dg-mode="feedback" aria-pressed="false">Review</button>
+                </div>
+                <h3 id="dg-form-title" tabindex="-1">Send a message</h3>
 
                 <div class="form-group">
                     <label for="name">Name</label>
@@ -970,6 +1002,7 @@
                         type="text"
                         id="name"
                         name="name"
+                        autocomplete="name" maxlength="100"
                         placeholder="Your name"
                         required
                     >
@@ -983,27 +1016,78 @@
                         type="email"
                         id="email"
                         name="email"
+                        autocomplete="email" maxlength="254"
                         placeholder="your.email@example.com"
                         required
                     >
                 </div>
 
 
+                <!-- QUOTATIONS -->
+                <fieldset class="dg-details" id="dg-quote" hidden disabled>
+                    <legend>Project details</legend>
+                    <div class="form-group">
+                        <label for="dg-service">Service</label>
+                        <select id="dg-service" required>
+                            <option value="">Select a service</option>
+                        </select>
+                    </div>
+                    <div class="dg-pair">
+                        <div class="form-group">
+                            <label for="dg-budget">Budget (optional)</label>
+                            <input id="dg-budget" maxlength="60" placeholder="e.g. GHS 3,000">
+                        </div>
+                        <div class="form-group">
+                            <label for="dg-deadline">Deadline (optional)</label>
+                            <input type="date" id="dg-deadline">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <!-- MEETING REQUESTS -->
+                <fieldset class="dg-details" id="dg-meeting" hidden disabled>
+                    <legend>Preferred meeting time</legend>
+                    <p class="dg-hint">Choose a time in Ghana (GMT). I’ll confirm by email before the meeting is booked.</p>
+                    <div class="dg-pair">
+                        <div class="form-group">
+                            <label for="dg-date">Preferred date</label>
+                            <input id="dg-date" type="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="dg-time">Time (GMT)</label>
+                            <input id="dg-time" type="time" required>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <!-- PRIVATE FEEDBACK AND PUBLICATION PERMISSION -->
+                <fieldset class="dg-details" id="dg-feedback" hidden disabled>
+                    <legend>Client feedback</legend>
+                    <div class="form-group">
+                        <label for="dg-credit">Business or role (optional)</label>
+                        <input id="dg-credit" maxlength="100" placeholder="Business name or role">
+                    </div>
+                    <label class="dg-permission">
+                        <input type="checkbox" id="dg-consent">
+                        Divine may publish my review, name and business or role on this portfolio.
+                    </label>
+                </fieldset>
+
                 <div class="form-group">
                     <label for="message">Message</label>
 
                     <textarea
                         id="message"
-                        name="message"
+                        name="message" maxlength="3000"
                         placeholder="Tell me about your project..."
                         required
                     ></textarea>
                 </div>
 
 
-                <button type="submit" class="send-message-btn">
-                    Send Message
-                </button>
+                <button type="submit" class="send-message-btn" disabled>Send message</button>
+                <p id="dg-result" role="status" aria-live="polite"></p>
+                <noscript>Please use the email address listed here to contact me.</noscript>
 
             </form>
 

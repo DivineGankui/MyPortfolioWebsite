@@ -4561,3 +4561,233 @@ header .logo-container:active .christmas-logo {
 ========================================================= */
 
 
+
+
+/* =========================================================
+   DG PORTFOLIO • 01. AVAILABILITY & HOME ACTIONS
+========================================================= */
+.dg-availability {
+    --dot: #69edab;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0 14px;
+    padding: 6px 14px;
+    border-radius: 24px;
+    border: 1px solid #365043;
+    background: #0b1c15;
+    color: #bdffda;
+    font-size: 12px;
+    font-weight: 500;
+}
+.dg-availability span {
+    width: 8px;
+    height: 8px;
+    background: var(--dot);
+    border-radius: 50%;
+}
+.dg-availability[data-status="booked"] {
+    --dot: #ffca78;
+    background: #211b11;
+    color: #ffdb9f;
+    border-color: #574426;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .dg-availability[data-status="open"] span {
+        animation: dg-pulse 2.1s ease-out infinite;
+    }
+}
+@keyframes dg-pulse {
+    0% { box-shadow: 0 0 0 0 #69edab70; }
+    75%,100% { box-shadow: 0 0 0 7px #69edab00; }
+}
+.dg-shortcuts {
+    order: 5;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    margin-top: 8px;
+}
+.dg-shortcuts a, .dg-review-bottom a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #edefeb;
+}
+.dg-shortcuts i, .dg-review-bottom a span,
+.dg-shortcuts a:hover, .dg-review-bottom a:hover { color: var(--hover-color); }
+
+/* 02. COUNTING STATISTICS */
+.dg-facts {
+    padding: clamp(30px, 4vw, 60px) 5%;
+    border-block: 1px solid #293125;
+    background: #10150f;
+}
+.dg-facts dl {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 1080px;
+    margin: auto;
+}
+.dg-facts dl > div {
+    display: flex;
+    flex-direction: column-reverse;
+    text-align: center;
+    justify-content: end;
+    gap: 8px;
+    padding: 0 6px;
+}
+.dg-facts dl > div + div { border-left: 1px solid #354032; }
+.dg-facts dd {
+    color: var(--hover-color);
+    font-size: clamp(34px, 5vw, 64px);
+    font-weight: 700;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+}
+.dg-facts small { font-size: .68em; }
+.dg-facts dt { font-size: clamp(11px, 1.25vw, 16px); color: #e2e8df; }
+
+/* 03. CLIENT TESTIMONIALS */
+.dg-reviews {
+    width: 100%;
+    min-width: 0;
+    padding: clamp(18px, 2.4vw, 32px);
+    margin-bottom: 36px;
+    border: 1px solid #34402c;
+    border-radius: 16px;
+    background: linear-gradient(135deg,#182014,#0f1310);
+    overflow-wrap: anywhere;
+}
+.dg-review-top, .dg-review-bottom, #dg-review-controls:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.dg-review-top h3 { font-size: 19px; font-weight: 600; }
+.dg-review-top i { font-size: 28px; color: var(--hover-color); }
+.dg-reviews p, .dg-reviews blockquote {
+    margin: 20px 0;
+    line-height: 1.8;
+    font-size: 15px;
+    color: #e1e6df;
+}
+.dg-reviews figcaption { font-size: 13px; color: var(--hover-color); }
+.dg-review-bottom { margin-top: 18px; flex-wrap: wrap; }
+#dg-review-controls { font-size: 12px; }
+#dg-review-controls button {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #4b5840;
+    background: transparent;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+}
+#dg-review-controls button:hover { color: var(--hover-color); }
+
+/* 04. MESSAGE, QUOTE, MEETING & REVIEW FORMS */
+.contact-container > * { min-width: 0; }
+#contact-form {
+    color-scheme: dark;
+    scroll-margin-top: 24px;
+    padding-bottom: 32px;
+}
+.dg-modes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 5px;
+    background: #101510;
+    border-radius: 13px;
+    border: 1px solid #30382d;
+}
+.dg-modes button {
+    min-height: 44px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    background: transparent;
+    color: #c9d2c7;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.dg-modes button:hover { background: #23301c; color: white; }
+.dg-modes button[aria-pressed="true"] {
+    background: var(--hover-color);
+    color: #0b100b;
+}
+#dg-form-title { font-size: 24px; margin: 24px 0 18px; }
+#contact-form .form-group { margin-bottom: 18px; min-width: 0; }
+#contact-form .form-group label { font-size: 14px; margin-bottom: 7px; }
+#contact-form .form-group input, #dg-service {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: 52px;
+    padding: 0 12px;
+}
+#dg-service {
+    border: 1px solid #343a36;
+    border-radius: 9px;
+    background: #0d1110;
+    color: white;
+    font: inherit;
+    font-size: 16px;
+}
+#contact-form textarea { min-height: 126px; }
+.dg-details { min-inline-size: 0; border: 0; }
+.dg-details legend {
+    font-size: 14px;
+    color: var(--hover-color);
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+.dg-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 14px; }
+.dg-hint, .dg-permission, #dg-result {
+    line-height: 1.65;
+    font-size: 13px;
+    color: #ced5cc;
+    margin-bottom: 16px;
+    overflow-wrap: anywhere;
+}
+.dg-permission { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.dg-permission input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--hover-color);
+}
+#dg-result:not(:empty) { margin-top: 16px; }
+#contact-form button:disabled { opacity: .65; cursor: wait; }
+#contact-form :focus-visible, .dg-reviews :focus-visible,
+.dg-shortcuts a:focus-visible, .dg-availability:focus-visible {
+    outline: 2px solid var(--hover-color);
+    outline-offset: 3px;
+}
+
+/* 05. TABLET & MOBILE */
+@media (max-width: 1090px) {
+    .contact-container { gap: 42px; }
+    .dg-pair { grid-template-columns: 1fr; }
+    .dg-modes button { font-size: 12px; }
+}
+@media (max-width: 768px) {
+    .home-content .dg-availability { order: 1; margin: 0 0 16px; }
+    .home-content .dg-shortcuts { gap: 0 16px; }
+    .dg-shortcuts a { font-size: 12px; }
+    #contact-form { padding-bottom: 88px; }
+}
+@media (max-width: 420px) {
+    .dg-modes { grid-template-columns: 1fr 1fr; }
+    .dg-shortcuts a { font-size: 11px; gap: 5px; }
+    .dg-facts { padding-inline: 2%; }
+}

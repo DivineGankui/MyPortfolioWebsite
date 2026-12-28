@@ -546,7 +546,7 @@ circles.forEach((circle) => {
             document.getElementById("contact-form");
 
 
-        if (contactForm) {
+        if (contactForm && !document.getElementById("dg-form-title")) {
 
             contactForm.addEventListener(
                 "submit",
@@ -676,16 +676,9 @@ circles.forEach((circle) => {
                 }
             );
 
-        } else {
-
-            console.warn(
-                "Contact form #contact-form was not found."
-            );
-
         }
 
     } else {
-
         console.error(
             "EmailJS library was not loaded."
         );
@@ -2048,3 +2041,206 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 })();
+
+// =========================================================
+// DG PORTFOLIO • ENQUIRIES, TESTIMONIALS AND STATISTICS
+// =========================================================
+function initPortfolioEnquiries() {
+    const byId = id => document.getElementById(id);
+    const form = byId("contact-form");
+    if (!form || !byId("dg-form-title")) return;
+
+    // 01. Only add reviews approved for publication.
+    // Entry format: { quote: "...", name: "...", role: "..." },
+    const approvedTestimonials = [];
+
+    const review = byId("dg-review");
+    const total = approvedTestimonials.length;
+    let current = 0;
+    function showReview(step) {
+        current = (current + step + total) % total;
+        const { quote, name, role } = approvedTestimonials[current];
+        review.querySelector("blockquote").textContent = "“" + quote + "”";
+        review.querySelector("figcaption").textContent = [name, role].filter(Boolean).join(" · ");
+        byId("dg-position").textContent = (current + 1) + " / " + total;
+    }
+    if (total) {
+        byId("dg-invite").hidden = true;
+        review.hidden = false;
+        byId("dg-review-controls").hidden = total < 2;
+        byId("dg-prev").onclick = () => showReview(-1);
+        byId("dg-next").onclick = () => showReview(1);
+        showReview(0);
+    }
+
+    // 02. Count once when the numbers enter the viewport.
+    const services = [...document.querySelectorAll("#services .service-box h3")];
+    const wins = [...document.querySelectorAll("#awards .award-type")]
+        .filter(el => el.textContent.trim().toUpperCase() === "AWARD WINNER");
+    const facts = document.querySelector(".dg-facts");
+    const numbers = [...facts.querySelectorAll("[data-dg-count]")];
+    const totals = { services: services.length, awards: wins.length };
+    const targets = numbers.map(el => totals[el.dataset.dgCount] ?? Number(el.textContent));
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function paint(fraction) {
+        numbers.forEach((el, i) => {
+            el.textContent = String(Math.floor(targets[i] * fraction));
+        });
+    }
+    paint(1);
+    if ("IntersectionObserver" in window && !motion.matches) {
+        paint(0);
+        const observer = new IntersectionObserver(entries => {
+            if (!entries.some(item => item.isIntersecting)) return;
+            observer.disconnect();
+            const start = performance.now();
+            function count(now) {
+                const fraction = motion.matches ? 1 : Math.max(0, Math.min(1, (now - start) / 1600));
+                paint(fraction);
+                if (fraction < 1) requestAnimationFrame(count);
+            }
+            requestAnimationFrame(count);
+        }, { threshold: 0.25 });
+        observer.observe(facts);
+    }
+
+    // 03. Reuse the existing service names and keep separate drafts.
+    const service = byId("dg-service");
+    for (const title of services) {
+        const text = title.textContent.trim();
+        service.add(new Option(text, text));
+    }
+    service.add(new Option("Other / not sure yet", "Other / not sure yet"));
+
+    // Optional: use your public scheduling URL for live calendar bookings.
+    // An empty URL keeps email requests and manual confirmation enabled.
+    const bookingUrl = "";
+    const modes = {
+        message: ["Send a message", "Message", "How can I help?", "Send message", "Message sent. Thank you!"],
+        quote: ["Request a quote", "Project brief", "What would you like me to create?", "Request a quote", "Quote request sent. I’ll reply by email."],
+        meeting: ["Book a meeting", "Meeting topic", "What would you like to discuss?", "Request meeting", "Request sent. Please wait for email confirmation."],
+        feedback: ["Share your experience", "Your review", "What did we work on and how did it go?", "Send review", "Thank you! Your review was sent privately."]
+    };
+    const message = byId("message");
+    const submit = form.querySelector(".send-message-btn");
+    const result = byId("dg-result");
+    const heading = byId("dg-form-title");
+    const buttons = [...form.querySelectorAll("[data-dg-mode]")];
+    const panels = [...form.querySelectorAll(".dg-details")];
+    const drafts = {};
+    let mode = "message";
+    let busy = false;
+
+    function updateDates() {
+        const today = new Date().toISOString().slice(0, 10);
+        byId("dg-date").min = today;
+        byId("dg-deadline").min = today;
+    }
+
+    function selectMode(next) {
+        if (busy) return;
+        drafts[mode] = message.value;
+        mode = next;
+        const [title, label, hint, action] = modes[mode];
+        heading.textContent = title;
+        form.querySelector('label[for="message"]').textContent = label;
+        message.placeholder = hint;
+        message.value = drafts[mode] || "";
+        message.setCustomValidity("");
+        submit.textContent = action;
+        result.textContent = "";
+        buttons.forEach(el => el.setAttribute("aria-pressed", String(el.dataset.dgMode === mode)));
+        panels.forEach(panel => {
+            panel.hidden = panel.disabled = panel.id !== "dg-" + mode;
+        });
+        updateDates();
+    }
+
+    selectMode("message");
+    function openCalendar(next) {
+        if (next !== "meeting" || !bookingUrl.startsWith("https://")) return false;
+        window.location.assign(bookingUrl);
+        return true;
+    }
+    buttons.forEach(button => button.onclick = () => {
+        if (!openCalendar(button.dataset.dgMode)) selectMode(button.dataset.dgMode);
+    });
+    document.querySelectorAll("[data-dg-go]").forEach(link => {
+        link.addEventListener("click", event => {
+            event.preventDefault();
+            if (busy || openCalendar(link.dataset.dgGo)) return;
+            selectMode(link.dataset.dgGo);
+            heading.focus({ preventScroll: true });
+            form.scrollIntoView({ block: "start", behavior: motion.matches ? "instant" : "smooth" });
+        });
+    });
+
+    // 04. The existing EmailJS template accepts name, email and message.
+    const value = id => byId(id).value.trim();
+    function compose() {
+        const body = message.value.trim();
+        switch (mode) {
+            case "quote":
+                return ["QUOTE REQUEST", "Service: " + service.value,
+                    "Budget: " + (value("dg-budget") || "To discuss"),
+                    "Deadline: " + (value("dg-deadline") || "Flexible"), "", body].join("\n");
+            case "meeting":
+                return ["MEETING REQUEST • Awaiting confirmation",
+                    "Preferred date: " + value("dg-date"),
+                    "Time: " + value("dg-time") + " GMT (Accra)", "", body].join("\n");
+            case "feedback":
+                return ["CLIENT REVIEW", "Business or role: " + (value("dg-credit") || "—"),
+                    "Publication permission: " + (byId("dg-consent").checked ? "Yes" : "No, keep private"),
+                    "", body].join("\n");
+            default: return body;
+        }
+    }
+
+    const date = byId("dg-date");
+    const time = byId("dg-time");
+    function validate() {
+        updateDates();
+        byId("name").setCustomValidity(value("name") ? "" : "Please enter your name.");
+        message.setCustomValidity(message.value.trim() ? "" : "Please enter some details.");
+        const requested = Date.parse(date.value + "T" + time.value + "Z");
+        time.setCustomValidity(mode === "meeting" && requested <= Date.now()
+            ? "Choose a future date and time in Ghana (GMT)." : "");
+        return form.reportValidity();
+    }
+
+    form.noValidate = true;
+    submit.disabled = false;
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (busy || !validate()) return;
+        const payload = { name: value("name"), email: value("email"), message: compose() };
+        const controls = [...form.querySelectorAll("button, input, textarea, select")];
+        busy = true;
+        controls.forEach(control => control.disabled = true);
+        result.textContent = "";
+        submit.textContent = "Sending…";
+        try {
+            await emailjs.send("service_xe8s6dd", "template_b8neoeq", payload);
+            // Reset only submitted details. Leave other unsent drafts intact.
+            message.value = "";
+            drafts[mode] = "";
+            const active = byId("dg-" + mode);
+            if (active) active.querySelectorAll("input, select").forEach(field => {
+                if (field.type === "checkbox") field.checked = false;
+                else field.value = "";
+            });
+            byId("name").value = "";
+            byId("email").value = "";
+            result.textContent = modes[mode][4];
+        } catch (error) {
+            result.textContent = "Couldn’t send. Your details are still here. Retry or email divinegankui743@gmail.com.";
+        } finally {
+            controls.forEach(control => control.disabled = false);
+            submit.textContent = modes[mode][3];
+            busy = false;
+        }
+    });
+}
+
+// The original DOM-ready handler initializes EmailJS first.
+document.addEventListener("DOMContentLoaded", initPortfolioEnquiries);
