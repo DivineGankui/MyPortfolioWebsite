@@ -2239,28 +2239,25 @@ const approvedTestimonials = [
         return form.reportValidity();
     }
 
-    const guard = createDGContactGuard();
     form.noValidate = true;
     submit.disabled = false;
     form.addEventListener("submit", async event => {
         event.preventDefault();
         if (busy || !validate()) return;
-        const payload = { name: value("name"), email: value("email"), message: compose() };
-        const warning = guard.check(payload);
-        if (warning) {
-            result.textContent = warning;
+        // Ignore automated submissions that fill the hidden field.
+        if (value("dg-contact-extra")) {
+            result.textContent = "Please reload the page or email divinegankui743@gmail.com.";
             return;
         }
-        // Avoid changing the hidden fields created by the CAPTCHA service.
+        const payload = { name: value("name"), email: value("email"), message: compose() };
         const controls = [...form.querySelectorAll("button, input, textarea, select")]
-            .filter(control => !control.closest("#dg-captcha") && !control.disabled);
+            .filter(control => !control.disabled);
         busy = true;
         controls.forEach(control => control.disabled = true);
         result.textContent = "";
         submit.textContent = "Sending…";
         try {
             await sendPortfolioEnquiry(payload);
-            guard.sent();
             // Reset only submitted details. Leave other unsent drafts intact.
             message.value = "";
             drafts[mode] = "";
@@ -2280,8 +2277,6 @@ const approvedTestimonials = [
             controls.forEach(control => control.disabled = false);
             submit.textContent = modes[mode][3];
             busy = false;
-            // A verification token may have been consumed even on a failed send.
-            guard.reset();
         }
     });
 }
@@ -2310,9 +2305,7 @@ async function sendPortfolioEnquiry(payload) {
         const detail = await response.text();
         const code = response.status;
         let reason = "EmailJS could not process this message.";
-        if (/captcha/i.test(detail)) {
-            reason = "EmailJS could not verify the CAPTCHA. Please complete it again.";
-        } else if (code === 429) {
+        if (code === 429) {
             reason = "Too many requests. Please wait a minute.";
         } else if (/quota|limit reached/i.test(detail)) {
             reason = "The email service has reached its sending limit.";
@@ -2336,137 +2329,3 @@ async function sendPortfolioEnquiry(payload) {
 }
 
 document.addEventListener("DOMContentLoaded", initPortfolioEnquiries);
-
-// =========================================================
-// DG CONTACT FORM • Spam checks shared by all four modes
-// =========================================================
-function createDGContactGuard() {
-    const get = id => document.getElementById(id);
-    const trap = get("dg-contact-extra");
-    const area = get("dg-captcha");
-    const mount = get("dg-captcha-widget");
-    const status = get("dg-captcha-status");
-    const retry = get("dg-captcha-retry");
-    const key = area.dataset.sitekey.trim();
-    const cooldownKey = "dgContactSentAt";
-    let lastSent = 0;
-    let widget = null;
-    let token = "";
-    let loading = false;
-    let timer;
-    let loader;
-    let generation = 0;
-
-    // A blank public key keeps the existing form usable during setup.
-    // Enable v2 verification in EmailJS to enforce it on the server.
-    function fail() {
-        clearTimeout(timer);
-        loading = false;
-        token = "";
-        status.textContent = "Verification is unavailable. Retry or use the email address above.";
-        retry.hidden = false;
-    }
-
-    function reset() {
-        token = "";
-        if (widget === null) return;
-        try {
-            window.grecaptcha.reset(widget);
-            status.textContent = "";
-            retry.hidden = true;
-        } catch {
-            fail();
-        }
-    }
-
-    function render() {
-        if (widget !== null) return;
-        clearTimeout(timer);
-        loading = false;
-        status.textContent = "";
-        retry.hidden = true;
-        try {
-            widget = window.grecaptcha.render(mount, {
-                sitekey: key,
-                theme: "dark",
-                size: area.clientWidth < 310 ? "compact" : "normal",
-                callback: response => {
-                    token = response;
-                    status.textContent = "";
-                    retry.hidden = true;
-                },
-                "expired-callback": () => {
-                    token = "";
-                    status.textContent = "Verification expired. Please check the box again.";
-                },
-                "error-callback": fail
-            });
-        } catch {
-            fail();
-        }
-    }
-
-    function load() {
-        if (!key || loading || widget !== null) return;
-        if (window.grecaptcha?.render) return render();
-        loading = true;
-        status.textContent = "Loading verification…";
-        retry.hidden = true;
-        loader?.remove();
-        const attempt = ++generation;
-        window.dgCaptchaReady = render;
-        loader = document.createElement("script");
-        loader.src = "https://www.google.com/recaptcha/api.js?onload=dgCaptchaReady&render=explicit";
-        loader.async = true;
-        loader.onerror = () => {
-            if (attempt === generation && widget === null) fail();
-        };
-        timer = setTimeout(fail, 15000);
-        document.head.append(loader);
-    }
-
-    if (key) {
-        area.hidden = false;
-        retry.onclick = () => widget === null ? load() : reset();
-        // Load Google only as the visitor approaches the contact form.
-        if ("IntersectionObserver" in window) {
-            const nearForm = new IntersectionObserver(entries => {
-                if (entries.some(entry => entry.isIntersecting)) {
-                    nearForm.disconnect();
-                    load();
-                }
-            }, { rootMargin: "450px" });
-            nearForm.observe(area);
-        } else {
-            load();
-        }
-    }
-
-    return {
-        check(payload) {
-            if (trap.value.trim()) return "Please leave the extra field empty or contact me by email.";
-            let sentAt = lastSent;
-            try {
-                const saved = Number(sessionStorage.getItem(cooldownKey));
-                if (saved > sentAt && saved <= Date.now()) sentAt = saved;
-            } catch { /* Storage may be unavailable in private browsing. */ }
-            const seconds = Math.ceil((sentAt + 30000 - Date.now()) / 1000);
-            if (sentAt && seconds > 0 && seconds <= 30) {
-                return "Please wait " + seconds + " seconds before sending another enquiry.";
-            }
-            if (!key) return "";
-            if (!token || widget === null) {
-                if (retry.hidden && widget === null) load();
-                area.scrollIntoView({ block: "nearest" });
-                return status.textContent || "Please complete the CAPTCHA before sending.";
-            }
-            payload["g-recaptcha-response"] = token;
-            return "";
-        },
-        sent() {
-            lastSent = Date.now();
-            try { sessionStorage.setItem(cooldownKey, String(lastSent)); } catch { /* Use memory. */ }
-        },
-        reset
-    };
-}

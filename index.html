@@ -6,7 +6,7 @@
 
     <!-- Limit homepage scripts and connections to the services used here. -->
     <meta http-equiv="Content-Security-Policy"
-          content="script-src 'self' https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; connect-src 'self' https://api.emailjs.com https://www.google.com/recaptcha/; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; form-action 'self'; base-uri 'none'">
+          content="script-src 'self' https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js; connect-src 'self' https://api.emailjs.com; frame-src 'none'; form-action 'self'; base-uri 'none'">
 
     <meta name="google-site-verification"
           content="5OteR-JScz2uUk1L5ZsqcO5QTtbCNutMIDxH6s5wUmA">
@@ -1089,20 +1089,12 @@
                 </div>
 
 
-                <!-- CONTACT PROTECTION • Only the public Google v2 checkbox site key belongs here. -->
+                <!-- Passive spam filter. Visitors do not need to interact with it. -->
                 <div class="dg-form-extra" aria-hidden="true" inert>
                     <label for="dg-contact-extra">Leave this field blank</label>
                     <input type="text" id="dg-contact-extra" name="contact_reference"
                            autocomplete="off" tabindex="-1">
                 </div>
-                <div id="dg-captcha"
-     data-sitekey="6LeCTlMuAAAAALcO_fwaEEKkNxmyPTrwAbJn6A9a"
-     hidden>
-                    <div id="dg-captcha-widget"></div>
-                    <p id="dg-captcha-status" role="status"></p>
-                    <button id="dg-captcha-retry" type="button" hidden>Retry verification</button>
-                </div>
-
                 <button type="submit" class="send-message-btn" disabled>Send message</button>
                 <p id="dg-result" role="status" aria-live="polite"></p>
                 <noscript>Please use the email address listed here to contact me.</noscript>
@@ -1266,7 +1258,7 @@
 
 
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script src="script.js"></script>
+    <script src="script.js?v=direct-send-1"></script>
 
 
 
