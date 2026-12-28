@@ -55,7 +55,7 @@ test("The CSP permits the intended reCAPTCHA origins and keeps script restrictio
 test("All four modes use the same checked payload before sending",()=>{
     for(const mode of ['message','quote','meeting','feedback'])assert.ok(html.includes('data-dg-mode="'+mode+'"'));
     const submit=js.slice(js.indexOf('const guard = createDGContactGuard();'));
-    assert.match(submit,/guard\.check\(payload\)[\s\S]*?if \(warning\)[\s\S]*?return;[\s\S]*?await emailjs\.send\([^)]*payload\)/);
+    assert.match(submit,/guard\.check\(payload\)[\s\S]*?if \(warning\)[\s\S]*?return;[\s\S]*?await sendPortfolioEnquiry\(payload\)/);
     assert.match(submit,/finally\s*\{[^}]*guard\.reset\(\)/);
 });
 test("Before registration no widget is requested and the spam field is active",()=>{
@@ -111,4 +111,56 @@ test("Loader failure, timeout and retry preserve the verification requirement",(
     assert.equal(guard.check({}),"");
     state.opts["error-callback"]();
     assert.ok(guard.check({}));
+});
+
+// Local EmailJS transport tests. No mail is sent.
+function transportFixture(reply) {
+    const calls = [];
+    let timer, delay;
+    const context = {
+        DG_EMAIL_PUBLIC_KEY: "example-public-key",
+        AbortController,
+        setTimeout(fn, ms) { timer = fn; delay = ms; return 1; },
+        clearTimeout() { timer = null; },
+        fetch(url, init) { calls.push({url, init}); return reply(init.signal); }
+    };
+    const start = js.indexOf("async function sendPortfolioEnquiry(");
+    const end = js.indexOf('document.addEventListener("DOMContentLoaded", initPortfolioEnquiries)',start);
+    assert.ok(start >= 0 && end > start);
+    const send = vm.runInNewContext(js.slice(start,end)+"\nsendPortfolioEnquiry", context);
+    return {send, calls, expire() { assert.equal(delay,20000); timer(); }, cleared:()=>timer === null};
+}
+
+test("A delayed request is cancelled after 20 seconds without an automatic retry",async()=>{
+    const f=transportFixture(signal=>new Promise((resolve,reject)=>{
+        signal.addEventListener("abort",()=>reject(new Error("aborted")));
+    }));
+    const pending=f.send({message:"example"});
+    f.expire();
+    await assert.rejects(pending,/20 seconds/);
+    assert.equal(f.calls.length,1);
+    assert.ok(f.calls[0].init.signal.aborted);
+    assert.ok(f.cleared());
+});
+test("Successful sending passes the CAPTCHA and form fields to EmailJS once",async()=>{
+    const f=transportFixture(async()=>new Response("OK"));
+    const payload={name:"Example",email:"x@example.org",message:"Test","g-recaptcha-response":"local-example"};
+    await f.send(payload);
+    assert.equal(f.calls.length,1);
+    assert.equal(f.calls[0].url,"https://api.emailjs.com/api/v1.0/email/send");
+    assert.equal(f.calls[0].init.method,"POST");
+    assert.deepEqual(JSON.parse(f.calls[0].init.body),{
+        user_id:"example-public-key",service_id:"service_xe8s6dd",template_id:"template_b8neoeq",template_params:payload
+    });
+    assert.ok(f.cleared());
+});
+test("Browser failures are distinct from server rejections and error details stay private",async()=>{
+    const failed=transportFixture(async()=>{throw new Error("internal test data");});
+    await assert.rejects(failed.send({}),/connection or browser settings/);
+    for (const [status,reason,pattern] of [[400,"CAPTCHA","CAPTCHA"],[403,"origin","website address"],[429,"","Too many"],[422,"recipient","recipient"],[503,"","server error"]]) {
+        const f=transportFixture(async()=>new Response(reason+" internal test data",{status}));
+        await assert.rejects(f.send({}),e=>e.contactStatus===status&&e.message.includes(pattern)&&!e.message.includes("internal test data"));
+        assert.equal(f.calls.length,1);
+        assert.ok(f.cleared());
+    }
 });

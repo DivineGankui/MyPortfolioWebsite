@@ -1,3 +1,5 @@
+const DG_EMAIL_PUBLIC_KEY = "-z2M4WgpboMUqBJKb";
+
 // Scroll Progress Bar
 const scrollProgress = document.getElementById("scrollProgress");
 
@@ -538,7 +540,7 @@ circles.forEach((circle) => {
     ) {
 
         emailjs.init({
-            publicKey: "-z2M4WgpboMUqBJKb"
+            publicKey: DG_EMAIL_PUBLIC_KEY
         });
 
 
@@ -2257,7 +2259,7 @@ const approvedTestimonials = [
         result.textContent = "";
         submit.textContent = "Sending…";
         try {
-            await emailjs.send("service_xe8s6dd", "template_b8neoeq", payload);
+            await sendPortfolioEnquiry(payload);
             guard.sent();
             // Reset only submitted details. Leave other unsent drafts intact.
             message.value = "";
@@ -2271,7 +2273,9 @@ const approvedTestimonials = [
             byId("email").value = "";
             result.textContent = modes[mode][4];
         } catch (error) {
-            result.textContent = "Couldn’t send. Your details are still here. Retry or email divinegankui743@gmail.com.";
+            const code = error?.contactStatus ? " (EmailJS " + error.contactStatus + ")" : "";
+            result.textContent = error.message + code +
+                " Your draft is saved on this page. You can also email divinegankui743@gmail.com.";
         } finally {
             controls.forEach(control => control.disabled = false);
             submit.textContent = modes[mode][3];
@@ -2282,7 +2286,55 @@ const approvedTestimonials = [
     });
 }
 
-// The original DOM-ready handler initializes EmailJS first.
+// =========================================================
+// CONTACT DELIVERY • One request per click, no automatic retry
+// =========================================================
+async function sendPortfolioEnquiry(payload) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+        const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({
+                user_id: DG_EMAIL_PUBLIC_KEY,
+                service_id: "service_xe8s6dd",
+                template_id: "template_b8neoeq",
+                template_params: payload
+            })
+        });
+        if (response.status === 200) return;
+
+        // Only display fixed messages. Never print provider data, form contents or tokens.
+        const detail = await response.text();
+        const code = response.status;
+        let reason = "EmailJS could not process this message.";
+        if (/captcha/i.test(detail)) {
+            reason = "EmailJS could not verify the CAPTCHA. Please complete it again.";
+        } else if (code === 429) {
+            reason = "Too many requests. Please wait a minute.";
+        } else if (/quota|limit reached/i.test(detail)) {
+            reason = "The email service has reached its sending limit.";
+        } else if (/origin|referrer|allowlist/i.test(detail)) {
+            reason = "EmailJS did not accept this website address.";
+        } else if (/recipient|address is corrupted/i.test(detail)) {
+            reason = "EmailJS could not use the recipient address.";
+        } else if (code >= 500) {
+            reason = "The email service returned a server error.";
+        }
+        throw Object.assign(new Error(reason), { contactStatus: code });
+    } catch (error) {
+        if (error?.contactStatus) throw error;
+        const reason = controller.signal.aborted
+            ? "No confirmation after 20 seconds."
+            : "Could not confirm delivery. Check your connection or browser settings.";
+        throw new Error(reason + " The message may still have arrived.");
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 document.addEventListener("DOMContentLoaded", initPortfolioEnquiries);
 
 // =========================================================
