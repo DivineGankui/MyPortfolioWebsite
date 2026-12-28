@@ -2303,6 +2303,10 @@ async function sendPortfolioEnquiry(payload) {
 
         // Only display fixed messages. Never print provider data, form contents or tokens.
         const detail = await response.text();
+        if (location.hostname === "127.0.0.1" ||
+    location.hostname === "localhost") {
+    alert("EmailJS Error: " + detail);
+}
         const code = response.status;
         let reason = "EmailJS could not process this message.";
         if (code === 429) {
