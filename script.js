@@ -2052,7 +2052,27 @@ function initPortfolioEnquiries() {
 
     // 01. Only add reviews approved for publication.
     // Entry format: { quote: "...", name: "...", role: "..." },
-    const approvedTestimonials = [];
+    /* =========================================================
+   APPROVED CLIENT TESTIMONIALS
+========================================================= */
+
+const approvedTestimonials = [
+
+    // CLIENT 01
+    {
+        quote: "Paste the client's review here.",
+        name: "Client's Full Name",
+        role: "Company Name or Position"
+    },
+
+    // CLIENT 02
+    {
+        quote: "Paste the second client's review here.",
+        name: "Client's Full Name",
+        role: "Company Name or Position"
+    }
+
+];
 
     const review = byId("dg-review");
     const total = approvedTestimonials.length;
