@@ -578,30 +578,27 @@ header {
     justify-content: center;
     align-items: center;
     margin-top: 5px;
-
     animation: gentleFloat 6s ease-in-out infinite;
 }
 
 .profile-image {
+    background-color: #6B3D2F;
     width: 190px;
     height: 190px;
     margin: 0 auto;
     border-radius: 50%;
     overflow: hidden;
     border: 3px solid var(--text-color);
-
     transition:
         transform 0.3s ease,
         border-color 0.3s ease;
 }
 
 .profile-image img {
-    width: 100%;
-    height: 100%;
+    width: 110%;
+    height: 110%;
     display: block;
-    object-fit: cover;
-
-    animation: breathingZoom 8s ease-in-out infinite;
+    object-fit:contain;
     will-change: transform;
 }
 
@@ -610,16 +607,7 @@ header {
     border-color: var(--hover-color);
 }
 
-/* SLOW ZOOM IN AND OUT */
-@keyframes breathingZoom {
-    0%, 100% {
-        transform: scale(1);
-    }
 
-    50% {
-        transform: scale(1.15);
-    }
-}
 
 /* GENTLE FLOATING MOVEMENT */
 @keyframes gentleFloat {
